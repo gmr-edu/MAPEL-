@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Ujian ASAS Kelas 4 SD</title>
+    <!-- Memuat Tailwind CSS untuk styling responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Inter dan Amiri untuk teks Arab yang jelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Memuat Lucide Icons untuk ikon antarmuka -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.4em;
+            line-height: 1.85;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar untuk grid nomor soal */
+        .nav-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+        .nav-grid::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-sm">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-sm sm:text-lg leading-tight">ASAS Ganjil 2026/2027</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">SD Islam Hidayatullah Taman Hudaya Martapura</p>
+                </div>
+            </div>
+            <div id="user-header-info" class="hidden flex items-center gap-2">
+                <span id="header-student-name" class="hidden sm:inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full"></span>
+                <button onclick="logout()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-full border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-5xl">
+
+            <!-- 1. LAYAR LOGIN (PASSWORD GATE) -->
+            <div id="login-screen" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-8 text-center fade-in">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-inner">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-1.5">Portal Ujian Kelas IV</h2>
+                <p class="text-slate-500 text-xs sm:text-sm mb-6">
+                    Masukkan nama dan kata sandi akses untuk membuka paket 40 soal per mata pelajaran.
+                </p>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label for="login-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nama Lengkap Siswa</label>
+                        <input type="text" id="login-name" required placeholder="Contoh: Ahmad Zaini" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm transition-all">
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Password Akses</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" required placeholder="Masukkan password..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm transition-all pr-11">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                                <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pesan Error Login -->
+                    <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span>Password salah! Silakan periksa kembali.</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer mt-2">
+                        <span>Masuk ke Menu Mapel</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. LAYAR PILIH MATA PELAJARAN (SUBJECT HUB) -->
+            <div id="subject-screen" class="hidden fade-in">
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold mb-2">Selamat Datang, <span id="welcome-student-name">Siswa</span>!</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Pilih Mata Pelajaran</h2>
+                    <p class="text-slate-600 text-sm">Setiap mata pelajaran berisi lengkap <strong>40 soal pilihan ganda</strong> sesuai naskah ASAS Ganjil Kelas IV.</p>
+                </div>
+
+                <div id="subject-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Kartu Mapel akan dirender lewat JS -->
+                </div>
+            </div>
+
+            <!-- 3. LAYAR KUIS (QUIZ WORKSPACE) -->
+            <div id="quiz-screen" class="hidden fade-in">
+                <!-- Bar Atas Kuis -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="confirmBackToSubjects()" class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Ganti Mapel</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="quiz-subject-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Nama Mapel</span>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">40 Soal</span>
+                    </div>
+                    <button onclick="showConfirmFinishModal()" class="text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer">
+                        Selesai & Nilai
+                    </button>
+                </div>
+
+                <!-- Layout Utama: Area Soal (Kiri) + Navigasi Nomor 1-40 (Kanan) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    
+                    <!-- Kolom Soal -->
+                    <div class="lg:col-span-8 bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-5 sm:p-8">
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                            <span id="question-number-badge" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                                Soal No. 1 / 40
+                            </span>
+                            <span id="answered-status-badge" class="text-xs font-semibold text-slate-400">
+                                Belum dijawab
+                            </span>
+                        </div>
+
+                        <!-- Visual Ilustrasi Tambahan (Jam Analog / Motif / Bentuk) jika ada -->
+                        <div id="question-visual" class="hidden mb-5 flex justify-center"></div>
+
+                        <!-- Teks Soal -->
+                        <div class="mb-6">
+                            <h3 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                                Memuat soal...
+                            </h3>
+                        </div>
+
+                        <!-- Pilihan Jawaban -->
+                        <div id="options-container" class="space-y-3 mb-6"></div>
+
+                        <!-- Feedback Instan (Opsional saat diklik) -->
+                        <div id="instant-feedback" class="hidden rounded-2xl p-4 mb-6 border text-xs sm:text-sm"></div>
+
+                        <!-- Tombol Navigasi Sebelumnya / Selanjutnya -->
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100 gap-3">
+                            <button id="prev-btn" onclick="prevQuestion()" class="px-4 sm:px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                <span>Sebelumnya</span>
+                            </button>
+                            <button id="next-btn" onclick="nextQuestion()" class="px-5 sm:px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                                <span id="next-btn-label">Selanjutnya</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Navigasi 40 Nomor -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl shadow-lg shadow-slate-200/40 border border-slate-100 p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                <i data-lucide="grid" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Navigasi Soal (1–40)</span>
+                            </h4>
+                            <span id="progress-counter-text" class="text-xs font-bold text-emerald-600">0/40</span>
+                        </div>
+                        <div id="number-grid" class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-72 overflow-y-auto nav-grid p-1">
+                            <!-- Tombol 1-40 dirender via JS -->
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Terjawab</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Kosong</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. LAYAR HASIL AKHIR (RESULT SCREEN) -->
+            <div id="result-screen" class="hidden max-w-3xl mx-auto bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-10 fade-in">
+                <div class="text-center mb-8">
+                    <div id="result-badge-icon" class="w-20 h-20 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                        <i data-lucide="trophy" class="w-10 h-10"></i>
+                    </div>
+                    <span id="result-subject-label" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider">Mata Pelajaran</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 mb-1">Hasil Evaluasi Ujian</h2>
+                    <p id="result-student-text" class="text-slate-500 text-sm mb-6"></p>
+
+                    <div class="inline-flex flex-col items-center bg-slate-50 border border-slate-200 rounded-3xl px-10 py-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Skor Akhir</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="final-score-value" class="text-5xl font-black text-emerald-600">0</span>
+                            <span class="text-lg font-bold text-slate-400">/ 100</span>
+                        </div>
+                        <p id="final-correct-count" class="text-xs font-semibold text-slate-600 mt-2">Benar 0 dari 40 soal</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8">
+                    <button onclick="backToSubjectMenu()" class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>Pilih Mapel Lain</span>
+                    </button>
+                    <button onclick="retryCurrentSubject()" class="w-full sm:w-auto px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Ulangi Mapel Ini</span>
+                    </button>
+                    <button onclick="toggleFullReview()" class="w-full sm:w-auto px-6 py-3.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                        <span>Kunci & Pembahasan</span>
+                    </button>
+                </div>
+
+                <!-- Pembahasan 40 Soal -->
+                <div id="full-review-container" class="hidden border-t border-slate-200 pt-6 space-y-3">
+                    <h3 class="font-bold text-slate-900 text-base mb-3">Rekap Jawaban & Pembahasan (No. 1 - 40)</h3>
+                    <div id="full-review-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Konfirmasi Kustom (Pengganti confirm/alert bawaan browser) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center fade-in">
+            <div id="modal-icon-box" class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="help-circle" class="w-7 h-7"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mb-2">Konfirmasi</h3>
+            <p id="modal-message" class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed"></p>
+            <div class="flex items-center gap-3">
+                <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">Batal</button>
+                <button id="modal-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // BANK SOAL LENGKAP: 5 MATA PELAJARAN x 40 SOAL (TOTAL 200 SOAL)
+        // ============================================================================
+        const subjectsDatabase = {
+            arab: {
+                id: "arab",
+                title: "Bahasa Arab",
+                schedule: "Jum'at, 04 Desember 2026",
+                color: "emerald",
+                icon: "languages",
+                questions: [
+                    { q: "<span class='arabic-text font-bold'>بَيْتٌ</span> = ....", opts: ["sekolah", "rumah", "taman", "alamat"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>مَدْرَسَةٌ</span> = ....", opts: ["rumah", "sekolah", "alamat", "masjid"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>عُنْوَانٌ</span> = ....", opts: ["rumah", "sekolah", "taman", "alamat"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>مَسْجِدٌ</span> = ....", opts: ["rumah", "sekolah", "taman", "masjid"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>رَقْمٌ</span> = ....", opts: ["jalan", "nomor", "rumah", "sekolah"], ans: 1 },
+                    { q: "4 = ....", opts: ["<span class='arabic-text'>أَرْبَعَةٌ</span>", "<span class='arabic-text'>سَبْعَةٌ</span>", "<span class='arabic-text'>ثَمَانِيَةٌ</span>", "<span class='arabic-text'>ثَلَاثَةٌ</span>"], ans: 0 },
+                    { q: "7 = ....", opts: ["<span class='arabic-text'>وَاحِدٌ</span>", "<span class='arabic-text'>اِثْنَانِ</span>", "<span class='arabic-text'>سَبْعَةٌ</span>", "<span class='arabic-text'>ثَلَاثَةٌ</span>"], ans: 2 },
+                    { q: "8 = ....", opts: ["<span class='arabic-text'>وَاحِدٌ</span>", "<span class='arabic-text'>اِثْنَانِ</span>", "<span class='arabic-text'>أَرْبَعَةٌ</span>", "<span class='arabic-text'>ثَمَانِيَةٌ</span>"], ans: 3 },
+                    { q: "5 = ....", opts: ["<span class='arabic-text'>خَمْسَةٌ</span>", "<span class='arabic-text'>سَبْعَةٌ</span>", "<span class='arabic-text'>ثَمَانِيَةٌ</span>", "<span class='arabic-text'>سِتَّةٌ</span>"], ans: 0 },
+                    { q: "10 = ....", opts: ["<span class='arabic-text'>أَرْبَعَةٌ</span>", "<span class='arabic-text'>سَبْعَةٌ</span>", "<span class='arabic-text'>ثَمَانِيَةٌ</span>", "<span class='arabic-text'>عَشَرَةٌ</span>"], ans: 3 },
+                    { q: "Dokter = ....", opts: ["<span class='arabic-text'>طَبِيبٌ</span>", "<span class='arabic-text'>تِلْمِيذٌ</span>", "<span class='arabic-text'>فَلَّاحٌ</span>", "<span class='arabic-text'>مُدَرِّسٌ</span>"], ans: 0 },
+                    { q: "Guru = ....", opts: ["<span class='arabic-text'>تِلْمِيذٌ</span>", "<span class='arabic-text'>فَلَّاحٌ</span>", "<span class='arabic-text'>مُدَرِّسٌ</span>", "<span class='arabic-text'>طَبِيبٌ</span>"], ans: 2 },
+                    { q: "Siswa = ....", opts: ["<span class='arabic-text'>فَلَّاحٌ</span>", "<span class='arabic-text'>طَبِيبٌ</span>", "<span class='arabic-text'>مُدَرِّسٌ</span>", "<span class='arabic-text'>تِلْمِيذٌ</span>"], ans: 3 },
+                    { q: "Petani = ....", opts: ["<span class='arabic-text'>تِلْمِيذٌ</span>", "<span class='arabic-text'>فَلَّاحٌ</span>", "<span class='arabic-text'>مُدَرِّسٌ</span>", "<span class='arabic-text'>طَبِيبٌ</span>"], ans: 1 },
+                    { q: "Pedagang = ....", opts: ["<span class='arabic-text'>سَائِقٌ</span>", "<span class='arabic-text'>مُدَرِّسٌ</span>", "<span class='arabic-text'>طَبِيبٌ</span>", "<span class='arabic-text'>بَائِعٌ</span>"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>فَلَّاحٌ يَعْمَلُ فِي ....</span>", opts: ["<span class='arabic-text'>إِدَارَةٍ</span>", "<span class='arabic-text'>مَزْرَعَةٍ</span>", "<span class='arabic-text'>مَدْرَسَةٍ</span>", "<span class='arabic-text'>سُوقٍ</span>"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>طَبِيبٌ يَعْمَلُ فِي ....</span>", opts: ["<span class='arabic-text'>إِدَارَةٍ</span>", "<span class='arabic-text'>مَزْرَعَةٍ</span>", "<span class='arabic-text'>مُسْتَشْفَى</span>", "<span class='arabic-text'>سُوقٍ</span>"], ans: 2 },
+                    { q: "<span class='arabic-text font-bold'>مُدَرِّسٌ يَعْمَلُ فِي ....</span>", opts: ["<span class='arabic-text'>مَزْرَعَةٍ</span>", "<span class='arabic-text'>مَدْرَسَةٍ</span>", "<span class='arabic-text'>مُسْتَشْفَى</span>", "<span class='arabic-text'>سُوقٍ</span>"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>بَائِعٌ يَعْمَلُ فِي ....</span>", opts: ["<span class='arabic-text'>إِدَارَةٍ</span>", "<span class='arabic-text'>مَزْرَعَةٍ</span>", "<span class='arabic-text'>سُوقٍ</span>", "<span class='arabic-text'>إِدَارَةٍ</span>"], ans: 2 },
+                    { q: "<span class='arabic-text font-bold'>مُوَظَّفٌ يَعْمَلُ فِي ....</span>", opts: ["<span class='arabic-text'>إِدَارَةٍ</span>", "<span class='arabic-text'>مَزْرَعَةٍ</span>", "<span class='arabic-text'>مُسْتَشْفَى</span>", "<span class='arabic-text'>سُوقٍ</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>.... نَبِيلَةُ</span> (Namanya [pr] Nabilah)", opts: ["<span class='arabic-text'>اِسْمُهَا</span>", "<span class='arabic-text'>اِسْمُهُ</span>", "<span class='arabic-text'>اِسْمُكَ</span>", "<span class='arabic-text'>اِسْمِي</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>.... صَالِحٌ</span> (Namanya [lk] Shalih)", opts: ["<span class='arabic-text'>اِسْمُهَا</span>", "<span class='arabic-text'>اِسْمُهُ</span>", "<span class='arabic-text'>اِسْمُكِ</span>", "<span class='arabic-text'>اِسْمِي</span>"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>.... فَهْمِي</span> (Namanya [lk] Fahmi)", opts: ["<span class='arabic-text'>اِسْمُهَا</span>", "<span class='arabic-text'>اِسْمُهُ</span>", "<span class='arabic-text'>اِسْمُكَ</span>", "<span class='arabic-text'>اِسْمِي</span>"], ans: 1 },
+                    { q: "<span class='arabic-text font-bold'>.... عَائِشَةُ</span> (Namanya [pr] Aisyah)", opts: ["<span class='arabic-text'>اِسْمُهَا</span>", "<span class='arabic-text'>اِسْمُهُ</span>", "<span class='arabic-text'>اِسْمُكَ</span>", "<span class='arabic-text'>اِسْمِي</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>اِسْمُهُ ....</span>", opts: ["<span class='arabic-text'>مَحْمُودٌ</span>", "<span class='arabic-text'>عَائِشَةُ</span>", "<span class='arabic-text'>فَوْزِيَةُ</span>", "<span class='arabic-text'>فَاطِمَةُ</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>اِسْمُهَا ....</span>", opts: ["<span class='arabic-text'>فَخْرِي</span>", "<span class='arabic-text'>مَحْمُودٌ</span>", "<span class='arabic-text'>خَالِدٌ</span>", "<span class='arabic-text'>خَدِيجَةُ</span>"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>ذَلِكَ أَحْمَدُ، .... فَلَّاحٌ</span>", opts: ["<span class='arabic-text'>هُوَ</span>", "<span class='arabic-text'>هُمَا</span>", "<span class='arabic-text'>هُمْ</span>", "<span class='arabic-text'>هِيَ</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>هَذِهِ فَرِيدَةُ، .... تِلْمِيذَةٌ</span>", opts: ["<span class='arabic-text'>هُوَ</span>", "<span class='arabic-text'>هُمَا</span>", "<span class='arabic-text'>هُمْ</span>", "<span class='arabic-text'>هِيَ</span>"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>تِلْكَ لَيْلَى، .... مُدَرِّسَةٌ</span>", opts: ["<span class='arabic-text'>هُوَ</span>", "<span class='arabic-text'>هُمَا</span>", "<span class='arabic-text'>هُمْ</span>", "<span class='arabic-text'>هِيَ</span>"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>ذَلِكَ إِبْرَاهِيمُ، .... طَبِيبٌ</span>", opts: ["<span class='arabic-text'>هُوَ</span>", "<span class='arabic-text'>هُمَا</span>", "<span class='arabic-text'>هُمْ</span>", "<span class='arabic-text'>هِيَ</span>"], ans: 0 },
+                    { q: "<span class='arabic-text font-bold'>أَحَبَّ - يُحِبُّ</span> = ....", opts: ["mengerjakan", "rapor", "melanjutkan", "menyukai"], ans: 3 },
+                    { q: "<span class='arabic-text font-bold'>عَمِلَ - يَعْمَلُ</span> = ....", opts: ["melanjutkan", "menyukai", "mengerjakan", "rapor"], ans: 2 },
+                    { q: "<span class='arabic-text font-bold'>اِسْتَمَرَّ</span> = ....", opts: ["mengerjakan", "rapor", "melanjutkan", "menyukai"], ans: 2 },
+                    { q: "<span class='arabic-text font-bold'>كَشْفُ الدَّرَجَاتِ</span> = ....", opts: ["menyukai", "melanjutkan", "rapor", "mengerjakan"], ans: 2 },
+                    { q: "Tes / Ujian = ....", opts: ["<span class='arabic-text'>يَعْمَلُ</span>", "<span class='arabic-text'>اِخْتِبَارٌ</span>", "<span class='arabic-text'>أَحَبَّ</span>", "<span class='arabic-text'>اِسْتَمَرَّ</span>"], ans: 1 },
+                    { q: "Saya ingin menjadi seorang tentara: <span class='arabic-text font-bold'>أُرِيدُ أَنْ أَكُونَ ....</span>", opts: ["<span class='arabic-text'>جُنْدِيًّا</span>", "<span class='arabic-text'>مُدَرِّسَةً</span>", "<span class='arabic-text'>مُمَرِّضَةً</span>", "<span class='arabic-text'>شُرْطِيًّا</span>"], ans: 0 },
+                    { q: "Saya ingin menjadi seorang guru (pr): <span class='arabic-text font-bold'>أُرِيدُ أَنْ أَكُونَ ....</span>", opts: ["<span class='arabic-text'>جُنْدِيًّا</span>", "<span class='arabic-text'>مُدَرِّسَةً</span>", "<span class='arabic-text'>مُمَرِّضَةً</span>", "<span class='arabic-text'>شُرْطِيًّا</span>"], ans: 1 },
+                    { q: "Saya ingin menjadi seorang perawat (pr): <span class='arabic-text font-bold'>أُرِيدُ أَنْ أَكُونَ ....</span>", opts: ["<span class='arabic-text'>جُنْدِيًّا</span>", "<span class='arabic-text'>مُدَرِّسَةً</span>", "<span class='arabic-text'>مُمَرِّضَةً</span>", "<span class='arabic-text'>شُرْطِيًّا</span>"], ans: 2 },
+                    { q: "Saya ingin menjadi seorang dokter (lk): <span class='arabic-text font-bold'>أُرِيدُ أَنْ أَكُونَ ....</span>", opts: ["<span class='arabic-text'>جُنْدِيًّا</span>", "<span class='arabic-text'>مُدَرِّسَةً</span>", "<span class='arabic-text'>طَبِيبًا</span>", "<span class='arabic-text'>شُرْطِيًّا</span>"], ans: 2 },
+                    { q: "Saya ingin menjadi seorang polisi (lk): <span class='arabic-text font-bold'>أُرِيدُ أَنْ أَكُونَ ....</span>", opts: ["<span class='arabic-text'>شُرْطِيًّا</span>", "<span class='arabic-text'>طَبِيبًا</span>", "<span class='arabic-text'>مُدَرِّسَةً</span>", "<span class='arabic-text'>جُنْدِيًّا</span>"], ans: 0 }
+                ]
+            },
+
+            inggris: {
+                id: "inggris",
+                title: "Bahasa Inggris",
+                schedule: "Sabtu, 05 Desember 2026",
+                color: "blue",
+                icon: "globe",
+                questions: [
+                    { q: "Look at the activity in the morning: She wakes up early and tidies up her bedroom. What does she do in the morning?", opts: ["She wakes up and makes her bed.", "She sleeps in the living room.", "She swims in the pool.", "She runs in the park."], ans: 0 },
+                    { q: "She ... every morning after breakfast to keep her teeth clean and healthy.", opts: ["combs her long hair", "brushes her teeth", "washes her school shoes", "reads a storybook"], ans: 1 },
+                    { q: "Every morning before school, we eat bread, cereal, and milk. This meal is called ....", opts: ["lunch", "dinner", "breakfast", "midnight snack"], ans: 2 },
+                    { q: "Rice, fried chicken, and soup eaten at 12:30 PM are part of ....", opts: ["breakfast", "supper", "morning snack", "lunch"], ans: 3 },
+                    { q: "White sugar, honey, and chocolate bars usually taste ....", opts: ["sweet", "sour", "salty", "bitter"], ans: 0 },
+                    { q: "A fresh green lemon and unripe tamarind taste ....", opts: ["sweet", "sour", "salty", "spicy"], ans: 1 },
+                    { q: "Sea salt and soy sauce in the kitchen taste ....", opts: ["sweet", "bitter", "salty", "sour"], ans: 2 },
+                    { q: "Red chili sauce and Indonesian sambal taste ....", opts: ["sweet", "sour", "salty", "spicy"], ans: 3 },
+                    { q: "A cup of black coffee without sugar tastes ....", opts: ["bitter", "sweet", "salty", "sour"], ans: 0 },
+                    { q: "Look at the analog clock (short hand at 7, long hand at 12). What time is it now?", visual: "clock:7:0", opts: ["It is six o'clock.", "It is seven o'clock.", "It is eight o'clock.", "It is nine o'clock."], ans: 1 },
+                    { q: "Look at the analog clock (short hand at 10, long hand at 12). The time is ....", visual: "clock:10:0", opts: ["eight o'clock", "ten o'clock", "nine o'clock", "eleven o'clock"], ans: 1 },
+                    { q: "How do you borrow a toy politely from your classmate?", opts: ["I want to buy your toy.", "This is my favorite toy.", "Where did you put your toy?", "May I borrow your toy, please?"], ans: 3 },
+                    { q: "Look at the toy: <em>(Bola berwarna merah dan berbentuk bulat)</em>. It is a ... ball.", opts: ["red round", "blue square", "green star", "yellow triangle"], ans: 0 },
+                    { q: "A wooden toy block with four equal sides has a ... shape.", opts: ["circle", "square", "triangle", "oval"], ans: 1 },
+                    { q: "A toy banana in the kitchen playset usually has a ... color.", opts: ["blue", "black", "yellow", "purple"], ans: 2 },
+                    { q: "Budi says, 'Every morning at 05:30 in the bathroom, I ....'", opts: ["eat fried rice", "play football", "watch cartoons", "take a bath"], ans: 3 },
+                    { q: "Budi ... before going to school so he looks neat in his student clothes.", opts: ["puts on his school uniform", "goes to sleep at night", "washes his father's car", "cooks dinner in the kitchen"], ans: 0 },
+                    { q: "Before going to school, I wash my face and ... my hair neatly.", opts: ["eat", "comb", "drink", "sleep"], ans: 1 },
+                    { q: "At 06:30 AM, Sinta walks with her backpack to the school gate. She ....", opts: ["goes to bed early", "cleans the kitchen floor", "goes to school", "takes an afternoon nap"], ans: 2 },
+                    { q: "For dinner at 07:00 PM, Andi eats warm steamed rice and ....", opts: ["a bowl of morning cereal", "a box of school chalk", "a glass of cold ice cubes", "a plate of fried fish"], ans: 3 },
+                    { q: "Mother drinks a cup of warm tea and eats toasted bread for ....", opts: ["breakfast", "midnight", "afternoon break", "dessert"], ans: 0 },
+                    { q: "At 12:30 PM during school break, Tono eats chicken noodle soup. He is having ....", opts: ["breakfast", "lunch", "dinner", "night supper"], ans: 1 },
+                    { q: "Mother puts too much salt into the vegetable soup. Now, the soup tastes too ....", opts: ["sweet", "sour", "salty", "bitter"], ans: 2 },
+                    { q: "This green mango is not ripe yet, so it tastes very ....", opts: ["sweet", "salty", "spicy", "sour"], ans: 3 },
+                    { q: "Doni drinks a lot of water after eating sambal because it is too ....", opts: ["spicy", "sweet", "sour", "salty"], ans: 0 },
+                    { q: "The medicine pill from the doctor tastes .... You should drink water after taking it.", opts: ["sweet", "bitter", "salty", "sour"], ans: 1 },
+                    { q: "Look at the analog clock (short hand between 4 and 5, long hand at 6). What time is it?", visual: "clock:4:30", opts: ["It is four o'clock.", "It is five o'clock.", "It is half past four.", "It is half past five."], ans: 2 },
+                    { q: "Look at the analog clock (short hand at 3, long hand at 12). The time is ....", visual: "clock:3:0", opts: ["a quarter past two", "two o'clock sharp", "half past two", "three o'clock sharp"], ans: 3 },
+                    { q: "Sinta plays with her dolls at ten o'clock. On the analog clock, the short hand points to ....", opts: ["number 9", "number 10", "number 11", "number 12"], ans: 1 },
+                    { q: "You want to play with Bayu's new robot at break time. What do you say to him?", opts: ["Is that your new toy robot?", "I also have a big robot at home.", "Can I borrow your robot, please?", "How many robots do you have?"], ans: 2 },
+                    { q: "Friend: 'Sure, here you are.' What did you ask right before your friend said that?", opts: ["May I borrow your kite, please?", "Do you like flying a kite?", "What color is your new kite?", "Is this kite from your father?"], ans: 0 },
+                    { q: "Friend: 'Here is my doll. You can play with it.' What is the polite answer?", opts: ["You are very welcome.", "Thank you very much.", "Nice to meet you today.", "See you again tomorrow."], ans: 1 },
+                    { q: "Look at the clue: <em>(Layang-layang berwarna kuning)</em>. It is a ... kite.", opts: ["yellow", "red", "blue", "green"], ans: 0 },
+                    { q: "A brown teddy bear with a red ribbon has a ... fur color.", opts: ["white", "brown", "pink", "grey"], ans: 1 },
+                    { q: "Look at the traffic sign toy (three corners and three sides). The toy has a ... shape.", opts: ["circle", "square", "triangle", "star"], ans: 2 },
+                    { q: "Rina wakes up at 05:00, takes a bath at 05:30, and eats breakfast at 06:00. If she goes to school 30 minutes after breakfast, what time does she go to school?", opts: ["She goes to school at half past six.", "She goes to school at six o'clock.", "She goes to school at half past five.", "She goes to school at seven o'clock."], ans: 0 },
+                    { q: "Siti eats steamed rice, fried egg, and a slice of lime for lunch. The fried egg is salty and the lime is sour. Which statement is true about Siti's lunch?", opts: ["All foods in her lunch taste sweet.", "Her lunch combines salty and sour tastes.", "She eats dinner together at night.", "The slice of lime tastes very spicy."], ans: 1 },
+                    { q: "Edo wants a sweet meal for breakfast and a spicy dish for lunch. Which food plan matches Edo's choice?", opts: ["Breakfast: red chili; Lunch: sweet candy", "Breakfast: sea salt; Lunch: sour lemon", "Breakfast: sweet bread; Lunch: spicy fried rice", "Breakfast: bitter coffee; Lunch: plain water"], ans: 2 },
+                    { q: "Lala is still playing with her pink doll in the classroom. Budi wants to borrow it. What is the best and politest thing Budi should say?", opts: ["'Let's go buy a new pink doll.'", "'My little sister has a pink doll.'", "'Where did you get that pink doll?'", "'Excuse me, may I borrow your pink doll after you?'"], ans: 3 },
+                    { q: "Ani wants to buy a toy at the store. She says, 'It has no corners, it is the color of the clear sky, and I can kick it.' Which toy does Ani want?", opts: ["A blue round ball.", "A red square.", "A green triangle robot.", "A yellow star doll."], ans: 0 }
+                ]
+            },
+
+            banjar: {
+                id: "banjar",
+                title: "Budaya & Bahasa Banjar",
+                schedule: "Selasa, 01 Desember 2026",
+                color: "amber",
+                icon: "landmark",
+                questions: [
+                    { q: "Ngaran asli matan Datu Abulung adalah ....", opts: ["Abdul Hamid", "Syekh Muhammad Arsyad", "Sultan Tahlilullah", "Sultan Adam"], ans: 0 },
+                    { q: "Sultan nang manulakakan Datu Abulung ka Makkah adalah ....", opts: ["Sultan Tahlilullah", "Sultan Tahmidullah II", "Sultan Adam", "Sultan Suriansyah"], ans: 0 },
+                    { q: "Kisah Datu Abulung dikatahuani matan habar lisan marga sidin ....", opts: ["kadada maninggalakan kitab", "kadada baisi murid", "kada bulik ka Banjar", "kada katuju manulis"], ans: 0 },
+                    { q: "Paham tasawuf nang diajarakan Datu Abulung adalah ....", opts: ["Sabilal Muhtadin", "Tapung Tawar", "Maulid Habsyi", "Wahdatul Wujud"], ans: 3 },
+                    { q: "Karamah Datu Abulung imbah barucap kalimat syahadat adalah ....", opts: ["awak sidin hilang", "bajalan di atas banyu", "karangkeng pacah", "turun hujan labat"], ans: 2 },
+                    { q: "Hukuman gasan Datu Abulung di Sungai Lok Buntar adalah ....", opts: ["diusir matan banua", "dibawa ka Makkah", "dikurung di masjid", "ditinggalamakan dalam karangkeng"], ans: 3 },
+                    { q: "Kaganjilan karangkeng Datu Abulung tiap waktu sambahyang adalah ....", opts: ["banyu sungai karing", "baubah jadi kayu", "hanyut ka muara", "timbul ka atas sungai"], ans: 3 },
+                    { q: "Bukti ajaran Datu Abulung kada sasat adalah darah sidin ....", opts: ["mambantuk kalimat syahadat", "bau harum kasturi", "kada mau kaluar", "baubah jadi banyu"], ans: 0 },
+                    { q: "Sultan Tahmidullah II mambangun Masjid Datu Abulung gasan ....", opts: ["mambuktiakan kuasa", "mangganang jasa sidin", "mahukum murid sidin", "mamindah karajaan"], ans: 1 },
+                    { q: "Ajaran Datu Abulung dilarang gasan urang awam marga ....", opts: ["batantangan lawan Islam", "kadada izin matan guru", "urang balum bisa mambaca", "tahap tinggi, rawan salah paham"], ans: 3 },
+                    { q: "Arti kata <em>batasmiah</em> matan bahasa Arab adalah ....", opts: ["mambari ngaran anak", "manggunting rambut", "maayun anak", "manyumbalih kambing"], ans: 0 },
+                    { q: "Urang nang mambari ngaran samantara sawaktu lahir adalah ....", opts: ["patuan guru", "abahnya", "tatuha kampung", "bidan"], ans: 3 },
+                    { q: "Upacara batasmiah resmi biasanya digawi wayah anak baumur ....", opts: ["1 hari", "7 atawa 40 hari", "1 tahun", "5 tahun"], ans: 1 },
+                    { q: "Kalangkapan batasmiah nang isinya baras, gula habang, wan banyu nyiur adalah ....", opts: ["sasaji", "piduduk", "tapung tawar", "ayunan"], ans: 1 },
+                    { q: "Wayah ditasmiahi ulih patuan guru, anak dipangku ulih ....", opts: ["umanya", "bidan", "abahnya", "tatuha kampung"], ans: 2 },
+                    { q: "Mancacapakan gula habang ka bibir anak baisi makna supaya ....", opts: ["katuju makanan manis", "marasai manis pahit kahidupan", "suara nyaring mangaji", "lakas ganal awaknya"], ans: 1 },
+                    { q: "Amun balum mampu baaqiqah wayah batasmiah, maka ....", opts: ["batasmiah ditunda dulu", "kambing diganti hayam", "batasmiah dahulu, aqiqah badudi", "maminjam duit ka guru"], ans: 2 },
+                    { q: "Bukti pacampuran budaya Banjar wan Islam dalam batasmiah adalah ....", opts: ["piduduk diimbaiakan bacaan Alquran", "doa Arab diganti bahasa Banjar", "bidan manyumbalih kambing", "ngaran diambil matan raja"], ans: 0 },
+                    { q: "Baayun Maulud digawi gasan manyukuri kalahiran ....", opts: ["Datu Kalampaian", "Datu Abulung", "Nabi Muhammad SAW", "Sultan Banjar"], ans: 2 },
+                    { q: "Kain ayunan lapisan paling atas dalam Baayun Maulud adalah ....", opts: ["sarigading atawa sasirangan", "tapih kurung", "kain putih polos", "kain sutra hijau"], ans: 0 },
+                    { q: "Tradisi Baayun Maulud diacaraakan di masjid tiap tanggal ....", opts: ["1 Muharram", "10 Dzulhijjah", "12 Rabiul Awal", "17 Ramadhan"], ans: 2 },
+                    { q: "Bahan piduduk Baayun Maulud gasan anak lalakian adalah ....", opts: ["baras 3,5 litar, gula habang, uyah", "baras, gula habang, uyah, minyak lamak", "nasi lamak, wadai cucur, hintalu", "banyu nyiur, minyak baburih, lilin"], ans: 0 },
+                    { q: "Pas bacaan Asyrakal, tindakan kuitan terhadap anak adalah ....", opts: ["maayun anak bagamat", "manggunting rambut anak", "manyuapi nasi lakatan", "mambawa bakuliling masjid"], ans: 0 },
+                    { q: "Hiasan alami ayunan dalam Baayun Maulud diulah matan ....", opts: ["kertas warna-warni", "janur nipah, nyiur, atawa hanau", "guntingan sasirangan", "ranting kayu ulin"], ans: 1 },
+                    { q: "Bahan piduduk tambahan khusus gasan anak babinian adalah ....", opts: ["gula habang", "baras 3,5 litar", "minyak lamak", "uyah sadikit"], ans: 2 },
+                    { q: "Pamainan bola halus nang ditawak, dipukul, wan ditangkap adalah ....", opts: ["balogo", "bakasti", "badaku", "bagasing"], ans: 1 },
+                    { q: "Jumlah pamain dalam sabuting tim bakasti adalah ....", opts: ["6 urang", "9 urang", "11 urang", "12 urang"], ans: 3 },
+                    { q: "Teknik manimbai bola gasan kawan nang jaraknya parak adalah ....", opts: ["bola bawah (manyusur tanah)", "bola mandatar (lurus)", "bola malambung", "bola baputar"], ans: 0 },
+                    { q: "Teknik manimbai bola gasan manimbai lawan nang bukah adalah ....", opts: ["bola bawah satinggi lintuhut", "bola mandatar satinggi dada", "bola malambung tinggi", "bola ka arah palambung"], ans: 1 },
+                    { q: "Wayah manimbai bola malambung pakai tangan kanan, batis nang di muka adalah ....", opts: ["batis kanan", "kadua batis rapat", "batis kiri", "batis kiri diangkat"], ans: 2 },
+                    { q: "Tim panyarang mandapat nilai 2 amun pamukul babulik ka ruang bebas wan ....", opts: ["tangkapan lawan", "pukulannya saurang", "tiga kali pukulan", "timbaian panjaga"], ans: 1 },
+                    { q: "Amun alat pamukul talapas matan tangan wayah mamukul, akibatnya ....", opts: ["mamukul sakali lagi", "mandapat nilai 1", "panggantian tempat main", "palambung dihukum"], ans: 2 },
+                    { q: "Kata <em>sasirangan</em> baasal matan kata 'sirang' nang artinya ....", opts: ["dijarujut / dijahit", "dilukis pakai kuas", "dicap pakai kayu", "ditenun pakai alat"], ans: 0 },
+                    { q: "Tokoh nang pamulaan maulah kain sasirangan (pamintan) di Kerajaan Negara Dipa adalah ....", opts: ["Pangeran Suryanata", "Putri Junjung Buih", "Lambung Mangkurat", "Sultan Suriansyah"], ans: 1 },
+                    { q: "Pada zaman bahari, kain sasirangan (pamintan) dipakai gasan ....", opts: ["baju sakolah kakanakan", "tatamba / maubati urang garing", "hiasan dinding rumah", "layar kapal dagang"], ans: 1 },
+                    { q: "Motif kain sasirangan nang bentuknya bergerigi tajam seperti gigi ikan haruan disambat ....", opts: ["Iris Pudak", "Gigi Haruan", "Naga Balimbur", "Kulat Karikit"], ans: 1 },
+                    { q: "Motif kain sasirangan nang bentuknya menyerupai kembang kacang panjang disambat ....", opts: ["Kambang Kacang", "Daun Jaruju", "Bintang Bahambur", "Hiris Pudak"], ans: 0 },
+                    { q: "Motif kain sasirangan nang menyerupai tampuk buah manggis disambat ....", opts: ["Daun Jaruju", "Tampuk Manggis", "Bayam Raja", "Kangkung Kaumbakan"], ans: 1 },
+                    { q: "Bahan alami gasan mambari warna kuning pada kain sasirangan adalah ....", opts: ["daun pudak", "janar (kunyit)", "kulit rambutan", "arang kayu"], ans: 1 },
+                    { q: "Bida fungsi kain sasirangan bahari wan wayahini adalah wayahini dipakai gasan ....", opts: ["sarat batapa di hutan", "ubat panyakit pinggang", "busana adat wan pakaian sahari-hari", "kain panutup keranda"], ans: 2 }
+                ]
+            },
+
+            nahwu: {
+                id: "nahwu",
+                title: "Nahwu Sharaf",
+                schedule: "Sabtu, 05 Desember 2026",
+                color: "purple",
+                icon: "book-open",
+                questions: [
+                    { q: "Nama kitab nahwu sharaf yang kita pelajari saat ini adalah ....", opts: ["Ajurrumiyah", "Bahasa Arab", "Hadits", "Al-Quran"], ans: 0 },
+                    { q: "Bab pertama yang kita pelajari dalam ilmu nahwu sharaf adalah membahas tentang ....", opts: ["bab kalam", "bab isim", "bab fi'il", "bab huruf"], ans: 0 },
+                    { q: "Sebelum memulai belajar nahwu sharaf hendaklah terlebih dahulu kita membaca surah ....", opts: ["Al-Fatihah", "Al-Falaq", "An-Nas", "Al-Ikhlas"], ans: 0 },
+                    { q: "Bermula kalam yaitu lafaz yang bersusun lagi memberi faedah dengan bahasa ....", opts: ["Arab", "Indonesia", "daerah", "Inggris"], ans: 0 },
+                    { q: "'Bermula syarat kalam yaitu lafazh yang bersusun lagi memberi faedah dengan Bahasa Arab' adalah arti dari ....", opts: ["pengertian kalam", "pengertian isim", "pengertian fi'il", "pengertian huruf"], ans: 0 },
+                    { q: "Syarat kalam ada ....", opts: ["satu", "empat", "dua", "tiga"], ans: 1 },
+                    { q: "Lafazh, Murakkab, Mufid, Wadha' adalah syarat-syarat dari ....", opts: ["Isim", "Kalam", "Fi'il", "Huruf"], ans: 1 },
+                    { q: "Syarat kalam yang pertama adalah ....", opts: ["<span class='arabic-text'>لَفْظٌ</span> (Lafazh)", "<span class='arabic-text'>مُرَكَّبٌ</span> (Murakkab)", "<span class='arabic-text'>مُفِيدٌ</span> (Mufid)", "<span class='arabic-text'>وَضْعٌ</span> (Wadha')"], ans: 0 },
+                    { q: "Syarat kalam yang kedua adalah ....", opts: ["<span class='arabic-text'>لَفْظٌ</span> (Lafazh)", "<span class='arabic-text'>مُرَكَّبٌ</span> (Murakkab)", "<span class='arabic-text'>مُفِيدٌ</span> (Mufid)", "<span class='arabic-text'>وَضْعٌ</span> (Wadha')"], ans: 1 },
+                    { q: "Syarat kalam yang ketiga adalah ....", opts: ["<span class='arabic-text'>لَفْظٌ</span> (Lafazh)", "<span class='arabic-text'>مُرَكَّبٌ</span> (Murakkab)", "<span class='arabic-text'>مُفِيدٌ</span> (Mufid)", "<span class='arabic-text'>وَضْعٌ</span> (Wadha')"], ans: 2 },
+                    { q: "Syarat kalam yang keempat adalah ....", opts: ["<span class='arabic-text'>لَفْظٌ</span> (Lafazh)", "<span class='arabic-text'>مُرَكَّبٌ</span> (Murakkab)", "<span class='arabic-text'>مُفِيدٌ</span> (Mufid)", "<span class='arabic-text'>وَضْعٌ</span> (Wadha')"], ans: 3 },
+                    { q: "Suara yang mengandung atas sebagian huruf hijaiyah adalah pengertian dari ....", opts: ["wadha'", "murakkab", "mufid", "lafazh"], ans: 3 },
+                    { q: "Kata <span class='arabic-text font-bold'>زَيْدٌ</span> mengandung atas sebagian huruf hijaiyah. Ini adalah contoh dari ....", opts: ["wadha'", "murakkab", "mufid", "lafazh"], ans: 3 },
+                    { q: "<em>Murakkab</em> artinya ....", opts: ["lafazh", "berbahasa Arab", "memberi faedah", "tersusun"], ans: 3 },
+                    { q: "Kalimat yang tersusun dari dua kalimat atau lebih adalah pengertian dari ....", opts: ["lafazh", "wadha'", "mufid", "murakkab"], ans: 3 },
+                    { q: "Kalimat yang memberi faedah kefahaman yang bagus berdiam bagi orang yang berkata-kata dan yang mendengarnya adalah pengertian dari ....", opts: ["lafazh", "murakkab", "mufid", "wadha'"], ans: 2 },
+                    { q: "Dengan bahasa Arab atau dengan dikehendaki mengucapkannya adalah pengertian dari ....", opts: ["lafazh", "murakkab", "mufid", "wadha'"], ans: 3 },
+                    { q: "Ucapan yang sudah dapat dimengerti maksudnya disebut ....", opts: ["lafazh", "murakkab", "mufid", "wadha'"], ans: 2 },
+                    { q: "Berikut adalah syarat wadha', yaitu menggunakan ....", opts: ["bahasa Indonesia", "bahasa Melayu", "bahasa Arab", "bahasa Inggris"], ans: 2 },
+                    { q: "Menggunakan lafazh kalimat bahasa Arab dan mengucapkannya dalam keadaan sadar, ini adalah pengertian dari ....", opts: ["murakkab", "mufid", "wadha'", "lafazh"], ans: 2 },
+                    { q: "Bagian-bagian kalam ada ....", opts: ["3", "4", "5", "6"], ans: 0 },
+                    { q: "Urutan pembagian kalam yang benar adalah ....", opts: ["isim, fi'il, huruf", "isim, huruf, fa'il", "fa'il, huruf, isim", "isim, fi'il, dhamir"], ans: 0 },
+                    { q: "Bagian kalam yang pertama adalah ....", opts: ["isim", "fi'il", "huruf", "khafadh"], ans: 0 },
+                    { q: "Kalimat yang menunjukkan makna bagi dirinya yang tiada beserta dengan masa adalah pengertian dari ....", opts: ["isim", "fi'il", "huruf", "khafadh"], ans: 0 },
+                    { q: "Contoh kata <span class='arabic-text font-bold'>زَيْدٌ</span> (nama orang) adalah kalimat ....", opts: ["isim", "fi'il", "huruf", "khafadh"], ans: 0 },
+                    { q: "Kesimpulannya, <em>isim</em> adalah kata ....", opts: ["kerja", "benda", "waktu", "masa"], ans: 1 },
+                    { q: "Bagian kalam yang kedua adalah ....", opts: ["isim", "fi'il", "huruf", "khafadh"], ans: 1 },
+                    { q: "Kalimat yang menunjukkan makna bagi dirinya yang beserta dengan masa atau waktu, baik masa sudah lalu, sekarang, maupun akan datang adalah pengertian dari ....", opts: ["isim", "fi'il", "huruf", "khafadh"], ans: 1 },
+                    { q: "Kesimpulannya, <em>fi'il</em> adalah kata ....", opts: ["benda", "kerja", "waktu", "masa"], ans: 1 },
+                    { q: "Kalimat yang menunjukkan makna bagi yang lain (tidak mandiri). Ini adalah pengertian dari ....", opts: ["isim", "huruf", "fi'il", "khafadh"], ans: 1 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>.... هُوَ اللَّفْظُ الْمُرَكَّبُ الْمُفِيدُ بِالْوَضْعِ</span>", opts: ["<span class='arabic-text'>اَلْكَلَامُ</span>", "<span class='arabic-text'>اَللَّفْظُ</span>", "<span class='arabic-text'>اَلْمُرَكَّبُ</span>", "<span class='arabic-text'>بِالْوَضْعِ</span>"], ans: 0 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>اَلْكَلَامُ هُوَ .... الْمُرَكَّبُ الْمُفِيدُ بِالْوَضْعِ</span>", opts: ["<span class='arabic-text'>اللَّفْظُ</span>", "<span class='arabic-text'>الْمُرَكَّبُ</span>", "<span class='arabic-text'>الْمُفِيدُ</span>", "<span class='arabic-text'>بِالْوَضْعِ</span>"], ans: 0 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>اَلْكَلَامُ هُوَ اللَّفْظُ .... الْمُفِيدُ بِالْوَضْعِ</span>", opts: ["<span class='arabic-text'>الْمُرَكَّبُ</span>", "<span class='arabic-text'>الْمُفِيدُ</span>", "<span class='arabic-text'>اللَّفْظُ</span>", "<span class='arabic-text'>بِالْوَضْعِ</span>"], ans: 0 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>اَلْكَلَامُ هُوَ اللَّفْظُ الْمُرَكَّبُ .... بِالْوَضْعِ</span>", opts: ["<span class='arabic-text'>الْمُفِيدُ</span>", "<span class='arabic-text'>اللَّفْظُ</span>", "<span class='arabic-text'>الْمُرَكَّبُ</span>", "<span class='arabic-text'>بِالْوَضْعِ</span>"], ans: 0 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>اَلْكَلَامُ .... اللَّفْظُ الْمُرَكَّبُ الْمُفِيدُ بِالْوَضْعِ</span>", opts: ["<span class='arabic-text'>هُوَ</span>", "<span class='arabic-text'>هِيَ</span>", "<span class='arabic-text'>هُمَا</span>", "<span class='arabic-text'>هُنَّ</span>"], ans: 0 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>.... ثَلَاثَةٌ: اِسْمٌ وَفِعْلٌ وَحَرْفٌ جَاءَ لِمَعْنًى</span>", opts: ["<span class='arabic-text'>وَأَكْرَمُهُ</span>", "<span class='arabic-text'>وَأَقْسَامُهُ</span>", "<span class='arabic-text'>وَأَغْلَاقُهُ</span>", "<span class='arabic-text'>وَأَوْضَعُهُ</span>"], ans: 1 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>وَأَقْسَامُهُ .... : اِسْمٌ وَفِعْلٌ وَحَرْفٌ جَاءَ لِمَعْنًى</span>", opts: ["<span class='arabic-text'>سِتَّةٌ</span>", "<span class='arabic-text'>ثَلَاثَةٌ</span>", "<span class='arabic-text'>خَمْسَةٌ</span>", "<span class='arabic-text'>أَرْبَعَةٌ</span>"], ans: 1 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>وَأَقْسَامُهُ ثَلَاثَةٌ: .... وَفِعْلٌ وَحَرْفٌ جَاءَ لِمَعْنًى</span>", opts: ["<span class='arabic-text'>وَفِعْلٌ</span>", "<span class='arabic-text'>اِسْمٌ</span>", "<span class='arabic-text'>وَحَرْفٌ</span>", "<span class='arabic-text'>لِمَعْنًى</span>"], ans: 1 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>وَأَقْسَامُهُ ثَلَاثَةٌ: اِسْمٌ .... وَحَرْفٌ جَاءَ لِمَعْنًى</span>", opts: ["<span class='arabic-text'>وَحَرْفٌ</span>", "<span class='arabic-text'>وَفِعْلٌ</span>", "<span class='arabic-text'>لِمَعْنًى</span>", "<span class='arabic-text'>وَأَقْسَامُهُ</span>"], ans: 1 },
+                    { q: "Lengkapi matan berikut: <span class='arabic-text font-bold'>وَأَقْسَامُهُ ثَلَاثَةٌ: اِسْمٌ وَفِعْلٌ وَحَرْفٌ جَاءَ ....</span>", opts: ["<span class='arabic-text'>وَفِعْلٌ</span>", "<span class='arabic-text'>لِمَعْنًى</span>", "<span class='arabic-text'>وَحَرْفٌ</span>", "<span class='arabic-text'>وَأَقْسَامُهُ</span>"], ans: 1 }
+                ]
+            },
+
+            arabmelayu: {
+                id: "arabmelayu",
+                title: "Arab Melayu",
+                schedule: "Sabtu, 05 Desember 2026",
+                color: "rose",
+                icon: "pen-tool",
+                questions: [
+                    { q: "Angka digunakan untuk menyatakan ....", opts: ["lambang bilangan atau nomor", "nama orang", "warna benda", "nama hewan"], ans: 0 },
+                    { q: "Bilangan Arab Melayu <span class='arabic-text font-bold'>دوا فوله ساتو</span> dibaca ....", opts: ["dua puluh satu", "dua puluh dua", "dua puluh tiga", "tiga puluh"], ans: 0 },
+                    { q: "Bilangan Arab Melayu <span class='arabic-text font-bold'>دوا فوله ليم</span> dibaca ....", opts: ["dua puluh empat", "dua puluh lima", "dua puluh delapan", "dua puluh sembilan"], ans: 1 },
+                    { q: "Bilangan Arab Melayu <span class='arabic-text font-bold'>دوا فوله انم</span> dibaca ....", opts: ["dua puluh lima", "dua puluh satu", "dua puluh enam", "tiga puluh"], ans: 2 },
+                    { q: "Bilangan Arab Melayu <span class='arabic-text font-bold'>دوا فوله توجه</span> dibaca ....", opts: ["dua puluh enam", "dua puluh dua", "dua puluh tujuh", "dua puluh sembilan"], ans: 2 },
+                    { q: "Bilangan Arab Melayu <span class='arabic-text font-bold'>دوا فوله دلافن</span> dibaca ....", opts: ["dua puluh tujuh", "dua puluh tiga", "dua puluh empat", "dua puluh delapan"], ans: 3 },
+                    { q: "Bilangan <span class='arabic-text font-bold'>دوا فوله ليم</span> ditulis dengan angka ....", opts: ["30", "25", "13", "20"], ans: 1 },
+                    { q: "Bilangan <span class='arabic-text font-bold'>دوا فوله انم</span> ditulis dengan angka ....", opts: ["30", "26", "13", "20"], ans: 1 },
+                    { q: "Bilangan <span class='arabic-text font-bold'>دوا فوله توجه</span> ditulis dengan angka ....", opts: ["30", "27", "13", "25"], ans: 1 },
+                    { q: "Bilangan <span class='arabic-text font-bold'>دوا فوله دلافن</span> ditulis dengan angka ....", opts: ["30", "28", "13", "20"], ans: 1 },
+                    { q: "Bilangan <span class='arabic-text font-bold'>دوا فوله سمبيلن</span> ditulis dengan angka ....", opts: ["30", "29", "13", "20"], ans: 1 },
+                    { q: "Penulisan angka Arab Melayu dilakukan dari ....", opts: ["kiri ke kanan", "kanan ke kiri", "atas ke bawah", "bawah ke atas"], ans: 0 },
+                    { q: "Penulisan dan pembacaan bilangan dimulai dari ....", opts: ["kanan ke kiri", "kiri ke kanan", "tengah ke kanan", "atas ke bawah"], ans: 1 },
+                    { q: "Tanda yang digunakan untuk menulis angka nol menurut buku adalah ....", opts: ["titik", "koma", "garis", "lingkaran"], ans: 0 },
+                    { q: "Bab 2 membahas kaidah ke-2 cara penulisan ....", opts: ["huruf Arab Melayu", "angka Latin", "huruf tegak bersambung", "huruf Jepang"], ans: 0 },
+                    { q: "Huruf saksi alif yang disebut dalam kaidah adalah ....", opts: ["<span class='arabic-text'>ا</span> (Alif)", "<span class='arabic-text'>ب</span> (Ba)", "<span class='arabic-text'>م</span> (Mim)", "<span class='arabic-text'>ن</span> (Nun)"], ans: 0 },
+                    { q: "Suku kedua dari belakang yang berbunyi 'A' mendapat saksi ....", opts: ["Alif", "Ba", "Ta", "Nun"], ans: 0 },
+                    { q: "Kata 'ba-dan' dalam tulisan Arab Melayu pada buku adalah ....", opts: ["<span class='arabic-text'>بادن</span>", "<span class='arabic-text'>كالم</span>", "<span class='arabic-text'>راجا</span>", "<span class='arabic-text'>لبا</span>"], ans: 0 },
+                    { q: "Kata 'ka-lam' dalam tulisan Arab Melayu pada buku adalah ....", opts: ["<span class='arabic-text'>كالم</span>", "<span class='arabic-text'>بادن</span>", "<span class='arabic-text'>دندا</span>", "<span class='arabic-text'>فتا</span>"], ans: 0 },
+                    { q: "Kata 'ra-ja' dalam tulisan Arab Melayu pada buku adalah ....", opts: ["<span class='arabic-text'>راجا</span>", "<span class='arabic-text'>لبا</span>", "<span class='arabic-text'>جدا</span>", "<span class='arabic-text'>كرا</span>"], ans: 0 },
+                    { q: "Kata 'den-da' dalam tulisan Arab Melayu pada buku adalah ....", opts: ["<span class='arabic-text'>دندا</span>", "<span class='arabic-text'>ميجا</span>", "<span class='arabic-text'>كرا</span>", "<span class='arabic-text'>راجا</span>"], ans: 0 },
+                    { q: "Kata 'la-ba' dalam tulisan Arab Melayu pada buku adalah ....", opts: ["<span class='arabic-text'>لبا</span>", "<span class='arabic-text'>بادن</span>", "<span class='arabic-text'>كالم</span>", "<span class='arabic-text'>فتا</span>"], ans: 0 },
+                    { q: "Tulisan Arab Melayu <span class='arabic-text font-bold'>كرا</span> dibaca ....", opts: ["Kera", "Kara", "Kira", "Kari"], ans: 0 },
+                    { q: "Tulisan Arab Melayu <span class='arabic-text font-bold'>ميجا</span> dibaca ....", opts: ["Meja", "Mangga", "Maju", "Manja"], ans: 0 },
+                    { q: "Tulisan Arab Melayu <span class='arabic-text font-bold'>فتا</span> dibaca ....", opts: ["Peta", "Pita", "Pati", "Peti"], ans: 0 },
+                    { q: "Tulisan Arab Melayu <span class='arabic-text font-bold'>جدا</span> dibaca ....", opts: ["Jeda", "Jadi", "Judi", "Jaga"], ans: 0 },
+                    { q: "Tulisan Arab Melayu <span class='arabic-text font-bold'>ردا</span> dibaca ....", opts: ["Reda", "Rada", "Roda", "Rida"], ans: 0 },
+                    { q: "Pantun dalam buku berjudul ....", opts: ["Pantun Rendah Hati", "Pantun Persahabatan", "Pantun Rajin Belajar", "Pantun Nasihat Guru"], ans: 0 },
+                    { q: "Pantun 'Rendah Hati' ditulis oleh ....", opts: ["Hj. Noorjannah, S.Pd.I", "Ki Hajar Dewantara", "Hj. Raihani Hayati, S.Pd.I", "R.A. Kartini"], ans: 0 },
+                    { q: "Sifat rendah hati disebut juga ....", opts: ["Tawadhu", "Takabur", "Marah", "Malas"], ans: 0 },
+                    { q: "Tawadhu adalah sifat yang ....", opts: ["mulia dan terpuji", "buruk dan tercela", "sombong", "tidak sopan"], ans: 0 },
+                    { q: "Lawan dari rendah hati adalah ....", opts: ["Takabur", "Sederhana", "Rajin", "Jujur"], ans: 0 },
+                    { q: "Orang yang rendah hati kepada manusia akan ....", opts: ["dihormati dan dimuliakan", "dijauhi semua orang", "selalu dimarahi", "dihina"], ans: 0 },
+                    { q: "Salah satu pesan pantun Rendah Hati adalah agar kita ....", opts: ["beribadah dan rendah hati", "bermalas-malasan", "sombong kepada teman", "tidak membaca Al-Qur'an"], ans: 0 },
+                    { q: "Al-Qur'an dalam pantun disebut sebagai kitab yang ....", opts: ["suci", "kotor", "rusak", "biasa saja"], ans: 0 },
+                    { q: "Kita mencintai Al-Qur'an dengan cara ....", opts: ["membaca, memahami, dan mengamalkannya", "membuangnya", "menyimpannya tanpa dibaca", "mengabaikannya"], ans: 0 },
+                    { q: "Lagu Islami Arab Melayu pada Bab 4 berjudul ....", opts: ["Sholat", "Rendah Hati", "Meja", "Kalam"], ans: 0 },
+                    { q: "Lagu 'Sholat' ditulis oleh ....", opts: ["Hj. Raihani Hayati, S.Pd.I", "Hj. Aisyah, S.Pd.I", "Hj. Noorjannah, S.Pd.I", "Hj. Fatimah, S.Pd.I"], ans: 0 },
+                    { q: "Dalam lagu, sholat disebut sebagai kewajiban yang harus dilakukan ....", opts: ["setiap waktu", "hanya hari Jumat", "saat libur saja", "ketika ingin saja"], ans: 0 },
+                    { q: "Sholat wajib yang disebut dalam lagu adalah Subuh, Zuhur, Asar, Magrib, dan ....", opts: ["Isya", "Duha", "Tahajud", "Tarawih"], ans: 0 }
+                ]
+            }
+        };
+
+        // ============================================================================
+        // STATE APLIKASI
+        // ============================================================================
+        const VALID_PASSWORD = "SDI 1028";
+        let studentName = "";
+        let activeSubjectId = null;
+        let currentIdx = 0;
+        let selectedAnswers = []; // Menyimpan index jawaban tiap soal (null jika belum)
+        let completedScores = {}; // Menyimpan riwayat nilai mapel yang sudah dikerjakan
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+        });
+
+        // ============================================================================
+        // OTENTIKASI PASSWORD
+        // ============================================================================
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById("login-password");
+            const eyeIcon = document.getElementById("eye-icon");
+            if (pwdInput.type === "password") {
+                pwdInput.type = "text";
+                eyeIcon.setAttribute("data-lucide", "eye-off");
+            } else {
+                pwdInput.type = "password";
+                eyeIcon.setAttribute("data-lucide", "eye");
+            }
+            lucide.createIcons();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById("login-name").value.trim();
+            const pwdVal = document.getElementById("login-password").value.trim();
+            const errorBox = document.getElementById("login-error");
+
+            // Cek kecocokan password (case-insensitive atau persis SDI 1028)
+            if (pwdVal.toUpperCase() === VALID_PASSWORD) {
+                errorBox.classList.add("hidden");
+                studentName = nameVal || "Siswa Kelas 4";
+
+                document.getElementById("header-student-name").textContent = studentName;
+                document.getElementById("welcome-student-name").textContent = studentName;
+                document.getElementById("user-header-info").classList.remove("hidden");
+
+                document.getElementById("login-screen").classList.add("hidden");
+                showSubjectMenu();
+            } else {
+                errorBox.classList.remove("hidden");
+            }
+        }
+
+        function logout() {
+            studentName = "";
+            activeSubjectId = null;
+            document.getElementById("login-password").value = "";
+            document.getElementById("user-header-info").classList.add("hidden");
+            document.getElementById("subject-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("login-screen").classList.remove("hidden");
+        }
+
+        // ============================================================================
+        // MENU PILIH MATA PELAJARAN
+        // ============================================================================
+        function showSubjectMenu() {
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("subject-screen").classList.remove("hidden");
+
+            const grid = document.getElementById("subject-cards-grid");
+            grid.innerHTML = "";
+
+            const colorStyles = {
+                emerald: { bg: "bg-emerald-100", text: "text-emerald-700", border: "hover:border-emerald-400", btn: "bg-emerald-600 hover:bg-emerald-700" },
+                blue: { bg: "bg-blue-100", text: "text-blue-700", border: "hover:border-blue-400", btn: "bg-blue-600 hover:bg-blue-700" },
+                amber: { bg: "bg-amber-100", text: "text-amber-700", border: "hover:border-amber-400", btn: "bg-amber-600 hover:bg-amber-700" },
+                purple: { bg: "bg-purple-100", text: "text-purple-700", border: "hover:border-purple-400", btn: "bg-purple-600 hover:bg-purple-700" },
+                rose: { bg: "bg-rose-100", text: "text-rose-700", border: "hover:border-rose-400", btn: "bg-rose-600 hover:bg-rose-700" }
+            };
+
+            Object.values(subjectsDatabase).forEach(subj => {
+                const st = colorStyles[subj.color];
+                const pastScore = completedScores[subj.id];
+
+                const card = document.createElement("div");
+                card.className = `bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/50 border-2 border-slate-100 ${st.border} transition-all flex flex-col justify-between`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl ${st.bg} ${st.text} flex items-center justify-center">
+                                <i data-lucide="${subj.icon}" class="w-6 h-6"></i>
+                            </div>
+                            ${pastScore !== undefined
+                                ? `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Nilai: ${pastScore}</span>`
+                                : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">40 Soal</span>`
+                            }
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-1">${subj.title}</h3>
+                        <p class="text-xs text-slate-500 mb-5 flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span>${subj.schedule}</span>
+                        </p>
+                    </div>
+                    <button onclick="startSubjectQuiz('${subj.id}')" class="w-full py-3 ${st.btn} text-white font-bold rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>${pastScore !== undefined ? 'Kerjakan Ulang' : 'Mulai Ujian'}</span>
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ============================================================================
+        // LOGIKA PENGERJAAN KUIS 40 SOAL
+        // ============================================================================
+        function startSubjectQuiz(subjId) {
+            activeSubjectId = subjId;
+            currentIdx = 0;
+            const totalQ = subjectsDatabase[subjId].questions.length;
+            selectedAnswers = new Array(totalQ).fill(null);
+
+            document.getElementById("subject-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+
+            document.getElementById("quiz-subject-title").textContent = subjectsDatabase[subjId].title;
+            renderNumberGrid();
+            renderActiveQuestion();
+        }
+
+        function renderNumberGrid() {
+            const grid = document.getElementById("number-grid");
+            grid.innerHTML = "";
+            const totalQ = subjectsDatabase[activeSubjectId].questions.length;
+            let answeredCount = 0;
+
+            for (let i = 0; i < totalQ; i++) {
+                const isAnswered = selectedAnswers[i] !== null;
+                if (isAnswered) answeredCount++;
+
+                const isCurrent = i === currentIdx;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = i + 1;
+                btn.onclick = () => {
+                    currentIdx = i;
+                    renderActiveQuestion();
+                };
+
+                let classes = "h-9 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center ";
+                if (isCurrent) {
+                    classes += "ring-2 ring-slate-900 ring-offset-1 ";
+                }
+                if (isAnswered) {
+                    classes += "bg-emerald-500 text-white hover:bg-emerald-600";
+                } else {
+                    classes += "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200";
+                }
+                btn.className = classes;
+                grid.appendChild(btn);
+            }
+
+            document.getElementById("progress-counter-text").textContent = `${answeredCount}/${totalQ}`;
+        }
+
+        function renderActiveQuestion() {
+            const subj = subjectsDatabase[activeSubjectId];
+            const item = subj.questions[currentIdx];
+            const totalQ = subj.questions.length;
+
+            document.getElementById("question-number-badge").textContent = `Soal No. ${currentIdx + 1} / ${totalQ}`;
+            const statusBadge = document.getElementById("answered-status-badge");
+            if (selectedAnswers[currentIdx] !== null) {
+                statusBadge.textContent = "Sudah dijawab";
+                statusBadge.className = "text-xs font-bold text-emerald-600";
+            } else {
+                statusBadge.textContent = "Belum dijawab";
+                statusBadge.className = "text-xs font-semibold text-slate-400";
+            }
+
+            // Render Visual Jam Analog jika ada pada soal Bahasa Inggris
+            const visualContainer = document.getElementById("question-visual");
+            if (item.visual && item.visual.startsWith("clock:")) {
+                const [_, hourStr, minStr] = item.visual.split(":");
+                visualContainer.innerHTML = generateAnalogClockSVG(parseInt(hourStr), parseInt(minStr));
+                visualContainer.classList.remove("hidden");
+            } else {
+                visualContainer.innerHTML = "";
+                visualContainer.classList.add("hidden");
+            }
+
+            document.getElementById("question-text").innerHTML = item.q;
+
+            // Render Opsi A, B, C, D
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            item.opts.forEach((optText, idx) => {
+                const isSelected = selectedAnswers[currentIdx] === idx;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => chooseOption(idx);
+
+                btn.className = `w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 cursor-pointer ${
+                    isSelected
+                        ? "border-emerald-600 bg-emerald-50/70 shadow-xs"
+                        : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 transition-colors ${
+                        isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"
+                    }">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-slate-800 font-medium text-sm sm:text-base flex-grow">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Atur Tombol Prev/Next
+            document.getElementById("prev-btn").disabled = currentIdx === 0;
+            document.getElementById("next-btn-label").textContent = currentIdx === totalQ - 1 ? "Selesai" : "Selanjutnya";
+
+            renderNumberGrid();
+        }
+
+        function chooseOption(optIdx) {
+            selectedAnswers[currentIdx] = optIdx;
+            renderActiveQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderActiveQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const totalQ = subjectsDatabase[activeSubjectId].questions.length;
+            if (currentIdx < totalQ - 1) {
+                currentIdx++;
+                renderActiveQuestion();
+            } else {
+                showConfirmFinishModal();
+            }
+        }
+
+        // Generator SVG Jam Analog untuk Soal Bahasa Inggris
+        function generateAnalogClockSVG(hour, minute) {
+            const minuteAngle = minute * 6;
+            const hourAngle = ((hour % 12) + minute / 60) * 30;
+            let ticks = "";
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i * 30 - 90) * (Math.PI / 180);
+                const x = 60 + 44 * Math.cos(angle);
+                const y = 60 + 44 * Math.sin(angle);
+                ticks += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="bold" fill="#334155">${i}</text>`;
+            }
+            return `
+                <svg width="120" height="120" viewBox="0 0 120 120" class="bg-slate-50 rounded-full border-4 border-slate-700 shadow-inner">
+                    ${ticks}
+                    <line x1="60" y1="60" x2="60" y2="34" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" transform="rotate(${hourAngle} 60 60)" />
+                    <line x1="60" y1="60" x2="60" y2="22" stroke="#059669" stroke-width="2.5" stroke-linecap="round" transform="rotate(${minuteAngle} 60 60)" />
+                    <circle cx="60" cy="60" r="3.5" fill="#0f172a" />
+                </svg>
+            `;
+        }
+
+        // ============================================================================
+        // MODAL KONFIRMASI & PERHITUNGAN NILAI AKHIR
+        // ============================================================================
+        function showConfirmFinishModal() {
+            const totalQ = subjectsDatabase[activeSubjectId].questions.length;
+            const unanswered = selectedAnswers.filter(a => a === null).length;
+
+            const modal = document.getElementById("custom-modal");
+            document.getElementById("modal-title").textContent = "Selesaikan Ujian?";
+            document.getElementById("modal-message").textContent = unanswered > 0
+                ? `Masih ada ${unanswered} soal yang belum dijawab dari ${totalQ} soal. Yakin ingin mengumpulkan sekarang?`
+                : `Semua ${totalQ} soal sudah terisi! Klik Ya untuk melihat nilai akhir kamu.`;
+
+            const confirmBtn = document.getElementById("modal-confirm-btn");
+            confirmBtn.onclick = () => {
+                closeModal();
+                calculateAndShowResult();
+            };
+            modal.classList.remove("hidden");
+        }
+
+        function confirmBackToSubjects() {
+            const modal = document.getElementById("custom-modal");
+            document.getElementById("modal-title").textContent = "Kembali ke Menu Mapel?";
+            document.getElementById("modal-message").textContent = "Jawaban pada sesi ujian ini belum disimpan sebagai nilai akhir. Lanjutkan kembali?";
+
+            const confirmBtn = document.getElementById("modal-confirm-btn");
+            confirmBtn.onclick = () => {
+                closeModal();
+                showSubjectMenu();
+            };
+            modal.classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("custom-modal").classList.add("hidden");
+        }
+
+        function calculateAndShowResult() {
+            const subj = subjectsDatabase[activeSubjectId];
+            const totalQ = subj.questions.length;
+            let correctCount = 0;
+
+            subj.questions.forEach((item, idx) => {
+                if (selectedAnswers[idx] === item.ans) {
+                    correctCount++;
+                }
+            });
+
+            // Skala nilai 0 - 100 (40 soal x 2.5 poin)
+            const finalScore = Math.round((correctCount / totalQ) * 100);
+            completedScores[activeSubjectId] = finalScore;
+
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+            document.getElementById("full-review-container").classList.add("hidden");
+
+            document.getElementById("result-subject-label").textContent = subj.title;
+            document.getElementById("result-student-text").textContent = `Peserta: ${studentName}`;
+            document.getElementById("final-score-value").textContent = finalScore;
+            document.getElementById("final-correct-count").textContent = `Menjawab benar ${correctCount} dari ${totalQ} soal`;
+
+            // Render Kunci Jawaban & Rekap 40 Soal
+            const reviewList = document.getElementById("full-review-list");
+            reviewList.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            subj.questions.forEach((item, idx) => {
+                const userAns = selectedAnswers[idx];
+                const isCorrect = userAns === item.ans;
+
+                const card = document.createElement("div");
+                card.className = `p-4 rounded-2xl border text-xs sm:text-sm ${
+                    isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"
+                }`;
+
+                const userAnswerText = userAns !== null
+                    ? `${letters[userAns]}. ${item.opts[userAns]}`
+                    : "<em class='text-slate-400'>Tidak dijawab</em>";
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-bold text-slate-600">Soal No. ${idx + 1}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            isCorrect ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                        }">${isCorrect ? "Benar" : "Salah"}</span>
+                    </div>
+                    <p class="font-semibold text-slate-900 mb-2">${item.q}</p>
+                    <p class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'} font-medium">Jawabanmu: ${userAnswerText}</p>
+                    ${!isCorrect ? `<p class="text-emerald-700 font-bold mt-1">Kunci Jawaban: ${letters[item.ans]}. ${item.opts[item.ans]}</p>` : ""}
+                `;
+                reviewList.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function backToSubjectMenu() {
+            showSubjectMenu();
+        }
+
+        function retryCurrentSubject() {
+            startSubjectQuiz(activeSubjectId);
+        }
+
+        function toggleFullReview() {
+            document.getElementById("full-review-container").classList.toggle("hidden");
+        }
+    </script>
+</body>
+</html>
